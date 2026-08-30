@@ -24,17 +24,22 @@ class TaskMaster(db.Model):
 @app.route('/', methods = ['POST', 'GET'])
 
 def index():
+
+    # If we were to submit that form:
     if request.method == 'POST':
+
+        # Creating a new task from that input
         task_content = request.form['content']
 
         new_task = TaskMaster(content = task_content) 
 
+        # Pushing it to our database:
         try:
-            db.session.add(new_task)
+            db.session.add(new_task) # Adding new_task into our database session
 
             db.session.commit()
 
-            return redirect('/')
+            return redirect('/') # Redirecting us back to our index.html page
 
         except:
             return 'There was an issue adding your task'
@@ -44,11 +49,14 @@ def index():
 
         return render_template('index.html', tasks = tasks)
 
+# Setting up a new route for delete part:
 @app.route('/delete/<int:id>')
 
 def delete(id):
 
-    task_to_delete = TaskMaster.query.get_or_404(id)
+    task_to_delete = TaskMaster.query.get_or_404(id) # This will attempt to get the task by that task by the id
+    # And if it doesn't exist, it's just going to 404
+
     try:
 
         db.session.delete(task_to_delete)
@@ -58,12 +66,13 @@ def delete(id):
         return redirect('/')
     
     except:
-        return "There was a problem deleting that task"
+
+        return "There was a problem deleting that task" # Returning that string with our error message
 
 
 @app.route('/update/<int:id>', methods=['GET', 'POST'])
 def update(id):
-    task = TaskMaster.query.get_or_404(id)
+    task = TaskMaster.query.get_or_404(id) # We are just getting the task from the id here
 
     if request.method == 'POST':
         task.content = request.form['content']
